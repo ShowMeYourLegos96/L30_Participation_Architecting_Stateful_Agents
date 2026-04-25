@@ -38,12 +38,16 @@ class StateMachine:
         self.thread = {"configurable": {"thread_id": "2"}}
         self.chain = graph_builder.compile(checkpointer=memory)
     def respond(self, USER_MESSAGE: str):
-        result = self.chain.invoke(
+        try:
+         result = self.chain.invoke(
             {"messages": ("user", USER_MESSAGE)},
             self.thread
-        )
+         )
         # pretty_repr prepends an "=== AI Message ===" banner — trim it
-        return result["messages"][-1].pretty_repr()[80:]
+         return result["messages"][-1].pretty_repr()[80:]
+        except:
+            raise ValueError(f"Sorry but the message is unclear")
+
 with SqliteSaver.from_conn_string(":memory:") as memory:
     chat_agent = StateMachine(memory)
     chat_agent.chain.get_graph().print_ascii()   # visualize the graph
